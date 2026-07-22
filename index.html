@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proximity Cyber Solutions — Digital Forensics &amp; Cybersecurity</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --navy-deep:#0A1220;
+    --navy-panel:#101B30;
+    --navy-line:#1C2E4A;
+    --ink-blue:#16294A;
+    --accent-cyan:#4E9BFF;
+    --accent-cyan-dim:#2E5A94;
+    --accent-teal:#2ED9A8;
+    --text-hi:#EAF0FB;
+    --text-mid:#B7C4DC;
+    --text-dim:#7488A8;
+    --danger:#FF6B6B;
+    --radius:2px;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;}
+  html{scroll-behavior:smooth;}
+  body{
+    background:var(--navy-deep);
+    color:var(--text-hi);
+    font-family:'IBM Plex Sans',sans-serif;
+    line-height:1.6;
+    overflow-x:hidden;
+  }
+  h1,h2,h3,h4{
+    font-family:'Space Grotesk',sans-serif;
+    font-weight:600;
+    letter-spacing:-0.01em;
+  }
+  .mono{font-family:'IBM Plex Mono',monospace;}
+  a{color:inherit;text-decoration:none;}
+  img{max-width:100%;display:block;}
+  .container{max-width:1180px;margin:0 auto;padding:0 32px;}
+  ::selection{background:var(--accent-cyan);color:var(--navy-deep);}
+
+  /* background grid texture */
+  .grid-bg{
+    position:fixed;inset:0;z-index:-2;
+    background-image:
+      linear-gradient(rgba(78,155,255,0.05) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(78,155,255,0.05) 1px, transparent 1px);
+    background-size:42px 42px;
+    mask-image:radial-gradient(ellipse 80% 60% at 50% 0%, black 40%, transparent 90%);
+  }
+
+  /* NAV */
+  header{
+    position:sticky;top:0;z-index:100;
+    background:rgba(10,18,32,0.85);
+    backdrop-filter:blur(10px);
+    border-bottom:1px solid var(--navy-line);
+  }
+  nav{
+    display:flex;align-items:center;justify-content:space-between;
+    padding:18px 32px;max-width:1180px;margin:0 auto;
+  }
+  .logo{
+    display:flex;align-items:center;gap:10px;
+    font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:18px;
+    letter-spacing:0.01em;
+  }
+  .logo-mark{
+    width:28px;height:28px;flex-shrink:0;
+  }
+  .nav-links{display:flex;gap:36px;align-items:center;}
+  .nav-links a{
+    font-size:14px;color:var(--text-mid);font-weight:500;
+    transition:color .2s;
+  }
+  .nav-links a:hover{color:var(--accent-cyan);}
+  .nav-cta{
+    background:var(--accent-cyan);color:var(--navy-deep)!important;
+    padding:10px 20px;border-radius:var(--radius);font-weight:600;font-size:14px;
+    transition:background .2s, transform .2s;
+  }
+  .nav-cta:hover{background:#6BADFF;transform:translateY(-1px);}
+  .nav-toggle{display:none;background:none;border:none;color:var(--text-hi);font-size:24px;cursor:pointer;}
+
+  /* HERO */
+  .hero{
+    padding:96px 32px 100px;
+    max-width:1180px;margin:0 auto;
+    position:relative;
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.05fr 0.95fr;gap:64px;align-items:center;
+  }
+  .eyebrow{
+    display:inline-flex;align-items:center;gap:8px;
+    font-family:'IBM Plex Mono',monospace;font-size:12px;letter-spacing:0.08em;
+    color:var(--accent-teal);text-transform:uppercase;margin-bottom:22px;
+    border:1px solid rgba(46,217,168,0.3);padding:6px 12px;border-radius:var(--radius);
+    background:rgba(46,217,168,0.06);
+  }
+  .eyebrow .dot{width:6px;height:6px;border-radius:50%;background:var(--accent-teal);animation:pulse 1.8s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.3;}}
+  .hero h1{
+    font-size:clamp(34px,4.6vw,56px);
+    line-height:1.08;
+    margin-bottom:22px;
+  }
+  .hero h1 .accent{color:var(--accent-cyan);}
+  .hero p.lead{
+    font-size:17px;color:var(--text-mid);max-width:520px;margin-bottom:34px;
+  }
+  .hero-actions{display:flex;gap:14px;flex-wrap:wrap;margin-bottom:40px;}
+  .btn{
+    padding:14px 26px;border-radius:var(--radius);font-weight:600;font-size:14.5px;
+    display:inline-flex;align-items:center;gap:8px;
+    transition:transform .2s, background .2s, border-color .2s;
+    cursor:pointer;border:1px solid transparent;
+  }
+  .btn-primary{background:var(--accent-cyan);color:var(--navy-deep);}
+  .btn-primary:hover{background:#6BADFF;transform:translateY(-2px);}
+  .btn-ghost{border-color:var(--navy-line);color:var(--text-hi);}
+  .btn-ghost:hover{border-color:var(--accent-cyan);color:var(--accent-cyan);}
+  .hero-stats{display:flex;gap:40px;flex-wrap:wrap;}
+  .hero-stat .num{font-family:'Space Grotesk',sans-serif;font-size:26px;font-weight:700;color:var(--text-hi);}
+  .hero-stat .label{font-size:12.5px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.05em;margin-top:2px;}
+
+  /* terminal panel */
+  .terminal{
+    background:var(--navy-panel);
+    border:1px solid var(--navy-line);
+    border-radius:6px;
+    overflow:hidden;
+    box-shadow:0 30px 80px -20px rgba(0,0,0,0.6), 0 0 0 1px rgba(78,155,255,0.05);
+  }
+  .terminal-head{
+    display:flex;align-items:center;gap:8px;
+    padding:12px 16px;border-bottom:1px solid var(--navy-line);
+    background:rgba(255,255,255,0.02);
+  }
+  .terminal-dot{width:10px;height:10px;border-radius:50%;}
+  .terminal-head .mono{margin-left:8px;font-size:12px;color:var(--text-dim);}
+  .terminal-body{padding:22px;font-family:'IBM Plex Mono',monospace;font-size:13px;color:var(--text-mid);position:relative;min-height:280px;}
+  .terminal-line{margin-bottom:10px;display:flex;gap:10px;opacity:0;animation:typeIn .4s forwards;}
+  .terminal-line .tl-prompt{color:var(--accent-teal);}
+  .terminal-line.ok .tl-status{color:var(--accent-teal);}
+  .terminal-line.warn .tl-status{color:#FFC96B;}
+  @keyframes typeIn{to{opacity:1;}}
+  .scan-bar{
+    height:2px;width:100%;background:linear-gradient(90deg,transparent,var(--accent-cyan),transparent);
+    position:absolute;left:0;top:0;animation:scan 3.2s linear infinite;opacity:0.7;
+  }
+  @keyframes scan{0%{top:0;}100%{top:100%;}}
+
+  section{padding:100px 0;}
+  .section-head{max-width:640px;margin-bottom:56px;}
+  .section-head .eyebrow{margin-bottom:16px;}
+  .section-head h2{font-size:clamp(26px,3.2vw,38px);margin-bottom:16px;}
+  .section-head p{color:var(--text-mid);font-size:16px;}
+
+  /* SERVICES */
+  .services{background:var(--navy-panel);border-top:1px solid var(--navy-line);border-bottom:1px solid var(--navy-line);}
+  .service-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--navy-line);border:1px solid var(--navy-line);}
+  .service-card{
+    background:var(--navy-deep);padding:36px 30px;
+    transition:background .25s;position:relative;
+  }
+  .service-card:hover{background:#0D1830;}
+  .service-tag{
+    font-family:'IBM Plex Mono',monospace;font-size:11px;color:var(--accent-cyan);
+    letter-spacing:0.06em;margin-bottom:18px;display:block;
+  }
+  .service-icon{width:38px;height:38px;margin-bottom:20px;color:var(--accent-cyan);}
+  .service-card h3{font-size:18px;margin-bottom:10px;}
+  .service-card p{font-size:14.5px;color:var(--text-mid);}
+
+  /* ABOUT */
+  .about-grid{display:grid;grid-template-columns:0.9fr 1.1fr;gap:64px;align-items:center;}
+  .about-visual{
+    border:1px solid var(--navy-line);border-radius:6px;padding:30px;background:var(--navy-panel);
+  }
+  .about-visual .metric-row{display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid var(--navy-line);}
+  .about-visual .metric-row:last-child{border-bottom:none;}
+  .about-visual .metric-label{color:var(--text-dim);font-size:13px;font-family:'IBM Plex Mono',monospace;}
+  .about-visual .metric-value{font-family:'Space Grotesk',sans-serif;font-weight:700;color:var(--accent-teal);}
+  .about-copy h2{font-size:clamp(26px,3vw,36px);margin-bottom:20px;}
+  .about-copy p{color:var(--text-mid);margin-bottom:16px;font-size:15.5px;}
+  .about-pillars{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:28px;}
+  .pillar{border-left:2px solid var(--accent-cyan);padding-left:14px;}
+  .pillar h4{font-size:14.5px;margin-bottom:4px;}
+  .pillar p{font-size:13.5px;color:var(--text-dim);margin:0;}
+
+  /* SOLUTIONS */
+  .solutions{background:var(--navy-panel);border-top:1px solid var(--navy-line);border-bottom:1px solid var(--navy-line);}
+  .sol-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:24px;}
+  .sol-card{background:var(--navy-deep);border:1px solid var(--navy-line);border-radius:6px;padding:26px 22px;}
+  .sol-card .n{font-family:'IBM Plex Mono',monospace;color:var(--accent-cyan);font-size:12px;margin-bottom:14px;display:block;}
+  .sol-card h4{font-size:15.5px;margin-bottom:8px;}
+  .sol-card p{font-size:13.5px;color:var(--text-dim);}
+  .privacy-strip{
+    margin-top:56px;padding:30px 34px;border:1px solid rgba(46,217,168,0.25);
+    background:rgba(46,217,168,0.05);border-radius:6px;
+    display:flex;gap:20px;align-items:center;
+  }
+  .privacy-strip svg{flex-shrink:0;color:var(--accent-teal);}
+  .privacy-strip p{color:var(--text-mid);font-size:14.5px;margin:0;}
+  .privacy-strip strong{color:var(--text-hi);}
+
+  /* TESTIMONIALS */
+  .test-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .test-card{background:var(--navy-panel);border:1px solid var(--navy-line);border-radius:6px;padding:28px;}
+  .stars{color:var(--accent-teal);font-size:14px;margin-bottom:16px;letter-spacing:2px;}
+  .test-card p.quote{font-size:14.5px;color:var(--text-mid);margin-bottom:20px;}
+  .test-who{display:flex;align-items:center;gap:12px;}
+  .test-avatar{
+    width:38px;height:38px;border-radius:50%;background:var(--ink-blue);
+    display:flex;align-items:center;justify-content:center;font-family:'Space Grotesk',sans-serif;
+    font-weight:700;color:var(--accent-cyan);font-size:14px;flex-shrink:0;
+  }
+  .test-name{font-size:13.5px;font-weight:600;}
+  .test-role{font-size:12px;color:var(--text-dim);}
+
+  /* BLOG */
+  .blog-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;}
+  .blog-card{border:1px solid var(--navy-line);border-radius:6px;overflow:hidden;background:var(--navy-panel);transition:transform .2s, border-color .2s;}
+  .blog-card:hover{transform:translateY(-4px);border-color:var(--accent-cyan-dim);}
+  .blog-thumb{height:150px;background:linear-gradient(135deg,var(--ink-blue),var(--navy-deep));position:relative;overflow:hidden;}
+  .blog-thumb::after{
+    content:'';position:absolute;inset:0;
+    background-image:linear-gradient(rgba(78,155,255,0.15) 1px, transparent 1px),linear-gradient(90deg, rgba(78,155,255,0.15) 1px, transparent 1px);
+    background-size:18px 18px;
+  }
+  .blog-body{padding:22px;}
+  .blog-date{font-family:'IBM Plex Mono',monospace;font-size:11.5px;color:var(--accent-cyan);letter-spacing:0.05em;margin-bottom:10px;display:block;}
+  .blog-card h4{font-size:16px;margin-bottom:8px;line-height:1.35;}
+  .blog-card p{font-size:13.5px;color:var(--text-dim);}
+
+  /* CONTACT */
+  .contact{background:var(--navy-panel);border-top:1px solid var(--navy-line);}
+  .contact-grid{display:grid;grid-template-columns:1fr 1fr;gap:64px;}
+  .contact-info h2{font-size:clamp(26px,3vw,36px);margin-bottom:18px;}
+  .contact-info p.lead{color:var(--text-mid);margin-bottom:32px;font-size:15.5px;}
+  .contact-item{display:flex;align-items:center;gap:14px;margin-bottom:20px;}
+  .contact-item .ic{
+    width:40px;height:40px;border-radius:6px;background:var(--ink-blue);
+    display:flex;align-items:center;justify-content:center;color:var(--accent-cyan);flex-shrink:0;
+  }
+  .contact-item .lbl{font-size:12px;color:var(--text-dim);text-transform:uppercase;letter-spacing:0.05em;}
+  .contact-item .val{font-size:15px;font-weight:500;}
+  .contact-form{background:var(--navy-deep);border:1px solid var(--navy-line);border-radius:6px;padding:34px;}
+  .form-row{margin-bottom:18px;}
+  .form-row label{display:block;font-size:12.5px;color:var(--text-dim);margin-bottom:8px;text-transform:uppercase;letter-spacing:0.04em;}
+  .form-row input,.form-row select,.form-row textarea{
+    width:100%;background:var(--navy-panel);border:1px solid var(--navy-line);border-radius:4px;
+    padding:12px 14px;color:var(--text-hi);font-family:'IBM Plex Sans',sans-serif;font-size:14px;
+    transition:border-color .2s;
+  }
+  .form-row input:focus,.form-row select:focus,.form-row textarea:focus{outline:none;border-color:var(--accent-cyan);}
+  .form-row textarea{resize:vertical;min-height:90px;}
+  .form-submit{width:100%;justify-content:center;margin-top:6px;border:none;font-size:15px;padding:15px;cursor:pointer;}
+
+  footer{padding:40px 0;border-top:1px solid var(--navy-line);}
+  .footer-row{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px;}
+  .footer-row p{font-size:13px;color:var(--text-dim);}
+  .footer-links{display:flex;gap:24px;}
+  .footer-links a{font-size:13px;color:var(--text-dim);transition:color .2s;}
+  .footer-links a:hover{color:var(--accent-cyan);}
+
+  @media (max-width:920px){
+    .hero-grid,.about-grid,.contact-grid{grid-template-columns:1fr;}
+    .service-grid{grid-template-columns:repeat(2,1fr);}
+    .sol-grid{grid-template-columns:repeat(2,1fr);}
+    .test-grid,.blog-grid{grid-template-columns:1fr;}
+    .nav-links{display:none;}
+    .nav-toggle{display:block;}
+    .about-pillars{grid-template-columns:1fr;}
+  }
+  @media (max-width:560px){
+    .service-grid{grid-template-columns:1fr;}
+    .sol-grid{grid-template-columns:1fr;}
+    section{padding:70px 0;}
+    .hero{padding:64px 24px 70px;}
+  }
+
+  @media (prefers-reduced-motion:reduce){
+    *{animation:none!important;transition:none!important;}
+  }
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<header>
+  <nav>
+    <div class="logo">
+      <svg class="logo-mark" viewBox="0 0 28 28" fill="none">
+        <path d="M14 2L24 6.5V13C24 19.5 19.8 24.5 14 26C8.2 24.5 4 19.5 4 13V6.5L14 2Z" stroke="#4E9BFF" stroke-width="1.6"/>
+        <path d="M9.5 14L12.5 17L18.5 10.5" stroke="#2ED9A8" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+      Proximity <span style="color:var(--accent-cyan)">Cyber</span>
+    </div>
+    <div class="nav-links">
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#solutions">Technology</a>
+      <a href="#insights">Insights</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <a href="#contact" class="nav-cta">Free Consultation</a>
+    <button class="nav-toggle" aria-label="Menu">☰</button>
+  </nav>
+</header>
+
+<section class="hero">
+  <div class="hero-grid">
+    <div>
+      <div class="eyebrow"><span class="dot"></span> Licensed Digital Forensics &amp; Cybersecurity</div>
+      <h1>Secure your digital world.<br>Recover what <span class="accent">matters</span>.</h1>
+      <p class="lead">Proximity Cyber Solutions helps individuals and businesses recover critical data, harden their systems against attack, and investigate digital incidents — with the rigor of a forensics lab and the discretion your case deserves.</p>
+      <div class="hero-actions">
+        <a href="#contact" class="btn btn-primary">Get a Free Consultation →</a>
+        <a href="#services" class="btn btn-ghost">Explore Services</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><div class="num">500+</div><div class="label">Cases Handled</div></div>
+        <div class="hero-stat"><div class="num">24/7</div><div class="label">Incident Response</div></div>
+        <div class="hero-stat"><div class="num">100%</div><div class="label">Confidential</div></div>
+      </div>
+    </div>
+    <div class="terminal">
+      <div class="terminal-head">
+        <div class="terminal-dot" style="background:#FF6B6B"></div>
+        <div class="terminal-dot" style="background:#FFC96B"></div>
+        <div class="terminal-dot" style="background:#2ED9A8"></div>
+        <span class="mono">system_scan.log</span>
+      </div>
+      <div class="terminal-body">
+        <div class="scan-bar"></div>
+        <div class="terminal-line ok" style="animation-delay:.1s"><span class="tl-prompt">$</span> initiate secure_diagnostic --client</div>
+        <div class="terminal-line ok" style="animation-delay:.5s"><span class="tl-prompt">›</span> device authentication <span class="tl-status">[VERIFIED]</span></div>
+        <div class="terminal-line ok" style="animation-delay:.9s"><span class="tl-prompt">›</span> storage integrity check <span class="tl-status">[PASS]</span></div>
+        <div class="terminal-line warn" style="animation-delay:1.3s"><span class="tl-prompt">›</span> vulnerabilities found <span class="tl-status">[3 FLAGGED]</span></div>
+        <div class="terminal-line ok" style="animation-delay:1.7s"><span class="tl-prompt">›</span> recoverable data mapped <span class="tl-status">[92%]</span></div>
+        <div class="terminal-line ok" style="animation-delay:2.1s"><span class="tl-prompt">›</span> chain of custody <span class="tl-status">[LOGGED]</span></div>
+        <div class="terminal-line ok" style="animation-delay:2.5s"><span class="tl-prompt">$</span> report ready for review_</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="services" id="services">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">What We Do</div>
+      <h2>Forensic-grade services, built on consent and evidence integrity</h2>
+      <p>Every engagement is scoped to the device owner or an authorized party, and documented for full accountability from intake to report.</p>
+    </div>
+    <div class="service-grid">
+      <div class="service-card">
+        <span class="service-tag">DR // 01</span>
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="6" y="3" width="12" height="18" rx="2"/><circle cx="12" cy="17" r="1"/><path d="M9 7h6"/></svg>
+        <h3>Data Recovery &amp; Device Access</h3>
+        <p>Recovering lost, deleted, or corrupted data from phones, drives, and locked devices — for verified owners, with documented proof of ownership.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-tag">DF // 02</span>
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 3l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V6l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+        <h3>Digital Forensics &amp; Investigations</h3>
+        <p>Court-ready forensic examinations with strict chain-of-custody, conducted only under proper legal authorization or client consent.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-tag">CS // 03</span>
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M4 12a8 8 0 1116 0 8 8 0 01-16 0z"/><path d="M12 8v4l3 2"/></svg>
+        <h3>Cybersecurity &amp; Threat Prevention</h3>
+        <p>Network hardening, endpoint protection, and 24/7 monitoring designed to stop threats before they reach your systems.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-tag">PT // 04</span>
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l3 6 6 1-4.5 4.5L18 20l-6-3-6 3 1.5-6.5L3 9l6-1z"/></svg>
+        <h3>Penetration Testing &amp; Audits</h3>
+        <p>Authorized simulated attacks on your own infrastructure to uncover weaknesses before real adversaries do.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-tag">MS // 05</span>
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="7" y="2" width="10" height="20" rx="2"/><path d="M11 18h2"/></svg>
+        <h3>Mobile Hacking Detection</h3>
+        <p>Scanning your own device for spyware, malicious profiles, and unauthorized access, with a full remediation plan.</p>
+      </div>
+      <div class="service-card">
+        <span class="service-tag">IR // 06</span>
+        <svg class="service-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M13 2L4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+        <h3>Incident Response</h3>
+        <p>Rapid containment and recovery when a breach, ransomware attack, or account compromise happens on your watch.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="about">
+  <div class="container">
+    <div class="about-grid">
+      <div class="about-visual">
+        <div class="metric-row"><span class="metric-label">// years_active</span><span class="metric-value">8+</span></div>
+        <div class="metric-row"><span class="metric-label">// certified_analysts</span><span class="metric-value">12</span></div>
+        <div class="metric-row"><span class="metric-label">// avg_response_time</span><span class="metric-value">&lt; 2 HRS</span></div>
+        <div class="metric-row"><span class="metric-label">// nda_on_every_case</span><span class="metric-value">YES</span></div>
+        <div class="metric-row"><span class="metric-label">// data_retention_policy</span><span class="metric-value">STRICT</span></div>
+      </div>
+      <div class="about-copy">
+        <div class="eyebrow">About Us</div>
+        <h2>Digital forensics expertise, applied with discipline</h2>
+        <p>Proximity Cyber Solutions was founded to close the gap between everyday people losing access to their own data and the enterprise-grade tools usually reserved for large security teams.</p>
+        <p>Our analysts hold backgrounds in digital forensics, network security, and incident response. We work case by case — verifying ownership and authorization before any recovery or investigation begins — because trust is the actual product we sell.</p>
+        <div class="about-pillars">
+          <div class="pillar"><h4>Consent-first</h4><p>No engagement proceeds without verified ownership or legal authorization.</p></div>
+          <div class="pillar"><h4>Confidential</h4><p>Every case is covered by an NDA and handled on encrypted infrastructure.</p></div>
+          <div class="pillar"><h4>Documented</h4><p>Full chain-of-custody reporting on every recovery and investigation.</p></div>
+          <div class="pillar"><h4>Current</h4><p>Tooling and threat intelligence updated against the latest attack techniques.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="solutions" id="solutions">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Solutions &amp; Technology</div>
+      <h2>Advanced tooling, applied with restraint</h2>
+      <p>We invest in the same forensic and security platforms used by law enforcement and enterprise security teams — deployed only within a documented, lawful scope.</p>
+    </div>
+    <div class="sol-grid">
+      <div class="sol-card">
+        <span class="n">// 01</span>
+        <h4>Forensic Imaging</h4>
+        <p>Bit-for-bit disk and device imaging that preserves original evidence untouched.</p>
+      </div>
+      <div class="sol-card">
+        <span class="n">// 02</span>
+        <h4>Encrypted Case Handling</h4>
+        <p>All client data is encrypted at rest and in transit, isolated per case.</p>
+      </div>
+      <div class="sol-card">
+        <span class="n">// 03</span>
+        <h4>Threat Intelligence Feeds</h4>
+        <p>Real-time indicators of compromise sourced from global security research.</p>
+      </div>
+      <div class="sol-card">
+        <span class="n">// 04</span>
+        <h4>Automated Vulnerability Scanning</h4>
+        <p>Continuous scanning of client-owned infrastructure for emerging exposures.</p>
+      </div>
+    </div>
+    <div class="privacy-strip">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M12 2l7 3v6c0 5-3 8-7 9-4-1-7-4-7-9V5l7-3z"/><path d="M9 12l2 2 4-4"/></svg>
+      <p><strong>Privacy is the foundation, not a feature.</strong> We only act on devices and accounts you own or are legally authorized to access, and every case is bound by a signed confidentiality agreement.</p>
+    </div>
+  </div>
+</section>
+
+<section id="testimonials">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Client Feedback</div>
+      <h2>What clients say after working with us</h2>
+    </div>
+    <div class="test-grid">
+      <div class="test-card">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"Recovered three years of business records off a drive I thought was dead. Clear communication the entire time."</p>
+        <div class="test-who">
+          <div class="test-avatar">R</div>
+          <div><div class="test-name">R. Adeyemi</div><div class="test-role">Small Business Owner</div></div>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"They found the malicious profile on my phone that a previous IT contractor never caught. Thorough and fast."</p>
+        <div class="test-who">
+          <div class="test-avatar">K</div>
+          <div><div class="test-name">K. Whitfield</div><div class="test-role">Private Client</div></div>
+        </div>
+      </div>
+      <div class="test-card">
+        <div class="stars">★★★★★</div>
+        <p class="quote">"Our incident response plan was outdated. Proximity rebuilt it and had our team drilled within two weeks."</p>
+        <div class="test-who">
+          <div class="test-avatar">T</div>
+          <div><div class="test-name">T. Okonkwo</div><div class="test-role">Operations Director</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="insights">
+  <div class="container">
+    <div class="section-head">
+      <div class="eyebrow">Insights</div>
+      <h2>Cybersecurity tips &amp; updates</h2>
+    </div>
+    <div class="blog-grid">
+      <div class="blog-card">
+        <div class="blog-thumb"></div>
+        <div class="blog-body">
+          <span class="blog-date">JUL 14, 2026</span>
+          <h4>Five signs your phone may be compromised</h4>
+          <p>Unexplained battery drain isn't always the culprit — here's what forensic analysts actually check first.</p>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="blog-thumb"></div>
+        <div class="blog-body">
+          <span class="blog-date">JUL 2, 2026</span>
+          <h4>What "chain of custody" means for your data</h4>
+          <p>Why documentation matters just as much as the recovery itself when data may end up in a dispute.</p>
+        </div>
+      </div>
+      <div class="blog-card">
+        <div class="blog-thumb"></div>
+        <div class="blog-body">
+          <span class="blog-date">JUN 21, 2026</span>
+          <h4>Ransomware response: the first 60 minutes</h4>
+          <p>A practical checklist for containing a breach before it spreads across your network.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="container">
+    <div class="contact-grid">
+      <div class="contact-info">
+        <div class="eyebrow">Get In Touch</div>
+        <h2>Secure your data today</h2>
+        <p class="lead">Tell us what happened and we'll respond with next steps — every inquiry is reviewed by a case analyst, not a bot.</p>
+        <div class="contact-item">
+          <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 16.9v3a2 2 0 01-2.2 2 19.8 19.8 0 01-8.6-3.1 19.5 19.5 0 01-6-6A19.8 19.8 0 012.1 4.2 2 2 0 014.1 2h3a2 2 0 012 1.7c.1.9.3 1.8.6 2.7a2 2 0 01-.5 2.1L8 9.7a16 16 0 006 6l1.2-1.2a2 2 0 012.1-.5c.9.3 1.8.5 2.7.6a2 2 0 011.7 2z"/></svg></div>
+          <div><div class="lbl">Phone</div><div class="val">+44 7775 419471</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M4 4h16v16H4z"/><path d="M4 6l8 7 8-7"/></svg></div>
+          <div><div class="lbl">Email</div><div class="val">Proximityslution800@gmail.com</div></div>
+        </div>
+        <div class="contact-item">
+          <div class="ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><path d="M22 2L11 13"/><path d="M22 2l-7 20-4-9-9-4 20-7z"/></svg></div>
+          <div><div class="lbl">Telegram</div><div class="val">@Proximitysolution</div></div>
+        </div>
+      </div>
+      <form class="contact-form">
+        <div class="form-row">
+          <label>Full Name</label>
+          <input type="text" placeholder="Jane Doe">
+        </div>
+        <div class="form-row">
+          <label>Email Address</label>
+          <input type="email" placeholder="jane@email.com">
+        </div>
+        <div class="form-row">
+          <label>Service Needed</label>
+          <select>
+            <option>Data Recovery &amp; Device Access</option>
+            <option>Digital Forensics &amp; Investigations</option>
+            <option>Cybersecurity &amp; Threat Prevention</option>
+            <option>Penetration Testing &amp; Audits</option>
+            <option>Mobile Hacking Detection</option>
+            <option>Incident Response</option>
+          </select>
+        </div>
+        <div class="form-row">
+          <label>Tell us about your case</label>
+          <textarea placeholder="Briefly describe your situation..."></textarea>
+        </div>
+        <button type="submit" class="btn btn-primary form-submit">Request Free Consultation →</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="container footer-row">
+    <p>© 2026 Proximity Cyber Solutions. All rights reserved.</p>
+    <div class="footer-links">
+      <a href="#services">Services</a>
+      <a href="#about">About</a>
+      <a href="#contact">Contact</a>
+      <a href="#">Privacy Policy</a>
+    </div>
+  </div>
+</footer>
+
+</body>
+</html>
